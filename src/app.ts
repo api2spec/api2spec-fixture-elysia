@@ -240,5 +240,63 @@ export function createApp() {
       }
     )
 
+    .put(
+      '/posts/:id',
+      ({ params, body, set }) => {
+        const id = parseInt(params.id, 10)
+        if (isNaN(id)) {
+          set.status = 400
+          return {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid post ID format',
+          }
+        }
+        const existingPost = posts.get(id)
+        if (!existingPost) {
+          set.status = 404
+          return {
+            code: 'NOT_FOUND',
+            message: 'Post not found',
+          }
+        }
+        const updatedPost = {
+          id,
+          userId: existingPost.userId,
+          title: (body as { title: string; body: string }).title,
+          body: (body as { title: string; body: string }).body,
+        }
+        posts.set(id, updatedPost)
+        return updatedPost
+      },
+      {
+        body: t.Object({
+          title: t.String({ minLength: 1 }),
+          body: t.String({ minLength: 1 }),
+        }),
+      }
+    )
+
+    .delete('/posts/:id', ({ params, set }) => {
+      const id = parseInt(params.id, 10)
+      if (isNaN(id)) {
+        set.status = 400
+        return {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid post ID format',
+        }
+      }
+      const existingPost = posts.get(id)
+      if (!existingPost) {
+        set.status = 404
+        return {
+          code: 'NOT_FOUND',
+          message: 'Post not found',
+        }
+      }
+      posts.delete(id)
+      set.status = 204
+      return null
+    })
+
   return app
 }

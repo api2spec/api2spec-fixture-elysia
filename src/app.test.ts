@@ -453,4 +453,115 @@ describe('Posts API', () => {
       expect(responseBody.code).toBe('VALIDATION_ERROR')
     })
   })
+
+  describe('PUT /posts/:id', () => {
+    it('should update an existing post', async () => {
+      const response = await request('PUT', '/posts/1', {
+        title: 'Updated Title',
+        body: 'Updated body content',
+      })
+
+      expect(response.status).toBe(200)
+      const responseBody = await response.json()
+      expect(responseBody.id).toBe(1)
+      expect(responseBody.title).toBe('Updated Title')
+      expect(responseBody.body).toBe('Updated body content')
+      expect(responseBody.userId).toBe(1) // userId should remain unchanged
+    })
+
+    it('should return 404 for non-existent post', async () => {
+      const response = await request('PUT', '/posts/999', {
+        title: 'Updated Title',
+        body: 'Updated body content',
+      })
+
+      expect(response.status).toBe(404)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('NOT_FOUND')
+      expect(responseBody.message).toBe('Post not found')
+    })
+
+    it('should return 400 for invalid post ID format', async () => {
+      const response = await request('PUT', '/posts/invalid', {
+        title: 'Updated Title',
+        body: 'Updated body content',
+      })
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+      expect(responseBody.message).toBe('Invalid post ID format')
+    })
+
+    it('should return 400 for missing title', async () => {
+      const response = await request('PUT', '/posts/1', {
+        body: 'Updated body content',
+      })
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+    })
+
+    it('should return 400 for missing body', async () => {
+      const response = await request('PUT', '/posts/1', {
+        title: 'Updated Title',
+      })
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+    })
+
+    it('should return 400 for empty title', async () => {
+      const response = await request('PUT', '/posts/1', {
+        title: '',
+        body: 'Updated body content',
+      })
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+    })
+
+    it('should return 400 for empty body', async () => {
+      const response = await request('PUT', '/posts/1', {
+        title: 'Updated Title',
+        body: '',
+      })
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+    })
+  })
+
+  describe('DELETE /posts/:id', () => {
+    it('should delete an existing post', async () => {
+      const deleteResponse = await request('DELETE', '/posts/1')
+      expect(deleteResponse.status).toBe(204)
+
+      // Verify post is deleted
+      const getResponse = await request('GET', '/posts/1')
+      expect(getResponse.status).toBe(404)
+    })
+
+    it('should return 404 for non-existent post', async () => {
+      const response = await request('DELETE', '/posts/999')
+
+      expect(response.status).toBe(404)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('NOT_FOUND')
+      expect(responseBody.message).toBe('Post not found')
+    })
+
+    it('should return 400 for invalid post ID format', async () => {
+      const response = await request('DELETE', '/posts/invalid')
+
+      expect(response.status).toBe(400)
+      const responseBody = await response.json()
+      expect(responseBody.code).toBe('VALIDATION_ERROR')
+      expect(responseBody.message).toBe('Invalid post ID format')
+    })
+  })
 })
